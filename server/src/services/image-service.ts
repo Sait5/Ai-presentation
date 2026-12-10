@@ -1,6 +1,5 @@
 import sharp from 'sharp'
 import type { PrismaClient } from '../generated/prisma/client.js'
-import type { DocumentInput } from '../contracts/document.js'
 import { HttpError } from '../middleware/errors.js'
 
 export async function normalizeImage(input: Buffer) {
@@ -29,10 +28,6 @@ export function imageService(db: PrismaClient) {
       const asset = await db.imageAsset.findFirst({ where: { id, ownerId } })
       if (!asset) throw new HttpError(404, 'IMAGE_NOT_FOUND', 'Изображение не найдено')
       return Buffer.from(asset.bytes)
-    },
-    async validate(ownerId: string, data: DocumentInput) {
-      const ids = [...new Set(data.content.kind === 'presentation' ? data.content.slides.flatMap(s => s.image ? [s.image.assetId] : []) : data.content.kind === 'text' ? data.content.blocks.flatMap(b => b.type === 'image' ? [b.assetId] : []) : [])]
-      if (ids.length && await db.imageAsset.count({ where: { ownerId, id: { in: ids } } }) !== ids.length) throw new HttpError(422, 'IMAGE_NOT_FOUND', 'Одно из изображений недоступно вашему аккаунту')
     },
   }
 }

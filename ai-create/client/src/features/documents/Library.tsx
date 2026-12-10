@@ -19,7 +19,16 @@ export function Library() {
   const navigate = useNavigate()
   useEffect(() => {
     let active = true
-    listDocuments(page).then((data) => { if (active) { setData(data); setError('') } }).catch((error: unknown) => { if (active) setError(messageOf(error)) })
+    listDocuments(page).then((data) => {
+      if (!active) return
+      const lastPage = Math.max(1, Math.ceil(data.total / data.pageSize))
+      if (page > lastPage) {
+        setPage(lastPage)
+        return
+      }
+      setData(data)
+      setError('')
+    }).catch((error: unknown) => { if (active) setError(messageOf(error)) })
     return () => { active = false }
   }, [page, reload])
   async function create() {

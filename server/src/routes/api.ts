@@ -100,6 +100,6 @@ export function createApi(db: PrismaClient, config: AppConfig) {
     const id = z.string().uuid().parse(req.params.id)
     res.type('image/png').send(await images.get(res.locals.userId as string, id))
   })
-  router.use('/documents', limiter(300), documentController(documentService(documentRepository(db), images.validate), images.get))
+  router.use('/documents', limiter(300), documentController(documentService(documentRepository(db)), images.get))
   return router
 }
